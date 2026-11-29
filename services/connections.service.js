@@ -22,6 +22,18 @@ const checkConnectionValidity = async (
       reason: "Nodes doesn't belong to this workflow",
     };
   }
+  if (Number(sourceNodeId) === Number(destinationNodeId)) {
+    return {
+      valid: false,
+      reason: "Cannot connect a node to itself",
+    };
+  }
+  if (destinationNode.isStart) {
+    return {
+      valid: false,
+      reason: "Start node cannot have incoming connections from other nodes",
+    };
+  }
   return { valid: true };
 };
 

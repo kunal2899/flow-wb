@@ -25,6 +25,10 @@ const WorkflowNode = sequelize.define(
       values: Object.values(ON_ERROR_ACTION),
       defaultValue: ON_ERROR_ACTION.STOP,
     },
+    position: {
+      type: DataTypes.JSON,
+      defaultValue: { x: 0, y: 0 },
+    },
   },
   {
     tableName: "workflow_nodes",
@@ -66,8 +70,9 @@ WorkflowNode.associate = function (models) {
   });
 };
 
-// This ensures that start node cannot be updated to false
-WorkflowNode.beforeUpdate(async node => {
+// This ensures that start node cannot be updated to false directly
+WorkflowNode.beforeUpdate(async (node, options) => {
+  if (options?.allowStartTransfer) return;
   if (node.changed("isStart") && !node.isStart) {
     const startNode = await WorkflowNode.findOne({
       where: {
@@ -75,7 +80,7 @@ WorkflowNode.beforeUpdate(async node => {
         isStart: true,
       }
     });
-    if (startNode.id === node.id) {
+    if (startNode && startNode.id === node.id) {
       throw new Error("Workflow must have at least one start node");
     }
   }
