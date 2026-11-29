@@ -10,21 +10,23 @@ const {
   validateConnectionStatus,
 } = require("@middlewares/validators/workflows/validateConnection");
 const checkConnectionExistence = require("@middlewares/checkConnectionExistence");
+const checkWorkflowIdle = require("@middlewares/checkWorkflowIdle");
 
 const router = express.Router({ mergeParams: true });
 
 router.param("connectionId", checkConnectionExistence);
 
-router.post("/", validateConnection, createConnection);
+router.post("/", checkWorkflowIdle, validateConnection, createConnection);
 
-router.put("/:connectionId", validateConnection, updateConnection);
+router.put("/:connectionId", checkWorkflowIdle, validateConnection, updateConnection);
 
 router.patch(
   "/:connectionId/status",
+  checkWorkflowIdle,
   validateConnectionStatus,
   updateConnectionStatus
 );
 
-router.delete("/:connectionId", deleteConnection);
+router.delete("/:connectionId", checkWorkflowIdle, deleteConnection);
 
 module.exports = connectionRoutes = router;
