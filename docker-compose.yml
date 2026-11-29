@@ -49,12 +49,12 @@ services:
       DB_HOST: postgres
       REDIS_HOST: redis
     command: >
-      sh -c "
-      if [ '$${NODE_ENV}' = 'local' ]; then
+      sh -c '
+      if [ "$$NODE_ENV" = "local" ]; then
         npm run sync && npm run start:local
       else
         npm run sync && npm start
-      fi"
+      fi'
     depends_on:
       postgres:
         condition: service_healthy
@@ -72,12 +72,12 @@ services:
       DB_HOST: postgres
       REDIS_HOST: redis
     command: >
-      sh -c "
-      if [ '$${NODE_ENV}' = 'local' ]; then
+      sh -c '
+      if [ "$$NODE_ENV" = "local" ]; then
         npm run workers:local
       else
         npm run workers
-      fi"
+      fi'
     depends_on:
       api:
         condition: service_started
