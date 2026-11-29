@@ -4,7 +4,7 @@ const { pickFields } = require("@utils/joiUtils");
 const validationRules = {
   sourceNodeId: Joi.number(),
   destinationNodeId: Joi.number(),
-  ruleId: Joi.number(),
+  ruleId: Joi.number().allow(null),
   isActive: Joi.boolean(),
 };
 

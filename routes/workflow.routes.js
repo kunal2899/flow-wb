@@ -14,6 +14,7 @@ const {
   getWorkflowGraph,
 } = require("@controllers/workflows.controller");
 const checkWorkflowAccess = require("@middlewares/checkWorkflowAccess");
+const checkWorkflowIdle = require("@middlewares/checkWorkflowIdle");
 const validateCreateWorkflowNode = require("@middlewares/validators/nodes/validateCreateWorkflowNode");
 const connectionRoutes = require("./connection.routes");
 
@@ -28,24 +29,27 @@ router.get("/:workflowId/graph", getWorkflowGraph);
 
 router.post(
   "/:workflowId/nodes",
+  checkWorkflowIdle,
   validateCreateWorkflowNode,
   createWorkflowNode
 );
 router.post("/", validateCreateWorkflow, createWorkflow);
 
-router.put("/:workflowId", validateUpdateWorkflow, updateWorkflow);
+router.put("/:workflowId", checkWorkflowIdle, validateUpdateWorkflow, updateWorkflow);
 
 router.patch(
   "/:workflowId/status",
+  checkWorkflowIdle,
   validateUpdateWorkflowStatus,
   updateWorkflowStatus
 );
 router.patch(
   "/:workflowId/visibility",
+  checkWorkflowIdle,
   validateUpdateWorkflowVisibility,
   updateWorkflowVisibility
 );
 
-router.delete("/:workflowId", deleteWorkflow);
+router.delete("/:workflowId", checkWorkflowIdle, deleteWorkflow);
 
 module.exports = workflowRoutes = router;

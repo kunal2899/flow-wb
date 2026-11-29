@@ -626,7 +626,7 @@ const createWorkflowNode = async (req, res) => {
         { transaction }
       );
       const workflowNode = await WorkflowNode.create(
-        { workflowId, nodeId: node.id, ...pick(nodeData, ["overrideConfig"]) },
+        { workflowId, nodeId: node.id, ...pick(nodeData, ["overrideConfig", "position"]) },
         { transaction }
       );
       let nodeConfig = null;
@@ -689,15 +689,21 @@ const createWorkflowNode = async (req, res) => {
             ],
           });
           break;
-        case NODE_TYPE.CONDITION:
-          nodeConfig = await Rule.create(
-            {
+        case NODE_TYPE.CONDITION: {
+          const rulesInput = Array.isArray(nodeData.data.rules)
+            ? nodeData.data.rules
+            : [pick(nodeData.data, ["expression", "label"])];
+          const createdRules = await Rule.bulkCreate(
+            rulesInput.map((r) => ({
               workflowNodeId: workflowNode.id,
-              ...pick(nodeData.data, ["expression", "label"]),
-            },
-            { transaction }
+              label: r.label,
+              expression: r.expression,
+            })),
+            { transaction, returning: true }
           );
+          nodeConfig = createdRules[0];
           break;
+        }
         case NODE_TYPE.DELAY:
           nodeConfig = await DelayNodeConfig.create(
             {
@@ -803,6 +809,14 @@ const getWorkflowGraph = async (req, res) => {
             model: Node,
             attributes: { exclude: ["createdAt", "updatedAt", "deletedAt"] },
           },
+          {
+            model: Rule,
+            attributes: ["id", "label", "expression"],
+          },
+          {
+            model: DelayNodeConfig,
+            attributes: ["id", "duration", "unit"],
+          },
         ],
         transaction,
       });
@@ -817,6 +831,12 @@ const getWorkflowGraph = async (req, res) => {
             "workflowId",
           ],
         },
+        include: [
+          {
+            model: Rule,
+            attributes: ["id", "label", "expression"],
+          },
+        ],
         transaction,
       });
       const workflowGraph = {

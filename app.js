@@ -1,5 +1,6 @@
 const express = require("express");
 require("module-alias/register");
+const cors = require("cors");
 const swaggerUi = require("swagger-ui-express");
 const swaggerSpecs = require("./configs/swagger");
 const {
@@ -17,6 +18,12 @@ const API_VERSION_PREFIX = "/v1";
 connectToServices();
 
 // Middlewares
+app.use(
+  cors({
+    origin: process.env.FRONTEND_URL || "http://localhost:5173",
+    credentials: true,
+  })
+);
 app.use(express.json());
 
 // Swagger documentation
@@ -26,14 +33,14 @@ app.use(
   swaggerUi.setup(swaggerSpecs, {
     explorer: true,
     customCss: ".swagger-ui .topbar { display: none }",
-    customSiteTitle: "Flow WB API Docs",
+    customSiteTitle: "Flow Workflow Builder API Docs",
   })
 );
 
 // Create rate limiter middleware
 const rateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 100,
+  max: process.env.NODE_ENV === "local" ? 5000 : 100,
   standardHeaders: true,
   legacyHeaders: false,
   message: {

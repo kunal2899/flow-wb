@@ -16,7 +16,7 @@ const authenticateUser = async ({ type, data }) => {
 const authenticateUserByEmail = async ({ email, password }) => {
   const existingUser = await User.findOne({ where: { email } });
   if (!existingUser) return { success: false, reason: `User doesn't exists` };
-  const isPasswordMatched = validateHash(password, existingUser.password);
+  const isPasswordMatched = await validateHash(password, existingUser.password);
   if (!isPasswordMatched)
     return { success: false, reason: "Invalid credentials" };
   const token = jwt.sign(

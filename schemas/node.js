@@ -20,10 +20,18 @@ const actionNodeConfigSchema = Joi.object()
   })
   .or("endpointId", "endpoint");
 
-const conditionNodeConfigSchema = Joi.object().keys({
+const singleRuleSchema = Joi.object().keys({
+  id: Joi.number().optional(),
   expression: Joi.object().required(),
-  label: Joi.string(),
+  label: Joi.string().allow(""),
 });
+
+const conditionNodeConfigSchema = Joi.alternatives().try(
+  singleRuleSchema,
+  Joi.object().keys({
+    rules: Joi.array().items(singleRuleSchema).min(1).required(),
+  })
+);
 
 const delayNodeConfigSchema = Joi.object().keys({
   duration: Joi.number().required(),
@@ -36,6 +44,10 @@ const validationRules = {
   type: Joi.string().valid(...Object.values(NODE_TYPE)),
   overrideConfig: Joi.object().keys({
     retry: retryConfigSchema,
+  }),
+  position: Joi.object().keys({
+    x: Joi.number().required(),
+    y: Joi.number().required(),
   }),
 };
 
@@ -59,7 +71,15 @@ const createWorkflowNodeSchema = Joi.object().keys({
 });
 
 const updateWorkflowNodeSchema = Joi.object().keys({
-  overrideConfig: validationRules.overrideConfig.required(),
+  name: validationRules.name,
+  description: validationRules.description,
+  onErrorAction: Joi.string().valid("continue", "stop", "retry"),
+  overrideConfig: validationRules.overrideConfig,
+  data: Joi.alternatives().try(
+    actionNodeConfigSchema,
+    conditionNodeConfigSchema,
+    delayNodeConfigSchema
+  ),
 });
 
 module.exports = {

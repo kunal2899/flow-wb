@@ -88,8 +88,10 @@ const resolveJsonPath = (path, globalContext, currentContext = null) => {
  * @returns {Object|Array|any} - The processed structure with JSONPath expressions replaced
  */
 const replaceJsonPathVars = (logic, globalContext, currentContext = null) => {
+  if (isNil(logic)) return logic;
   try {
     let jsonString = JSON.stringify(logic);
+    if (!jsonString) return logic;
     
     jsonString = jsonString.replace(/{{([^}]+)}}/g, (match, path) => {
       path = path.trim();

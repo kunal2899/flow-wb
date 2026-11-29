@@ -249,6 +249,23 @@ const options = {
               description:
                 "Override configuration for the node in this workflow",
             },
+            isStart: {
+              type: "boolean",
+              description: "Whether this node is the workflow start node",
+              example: true,
+            },
+            onErrorAction: {
+              type: "string",
+              enum: ["continue", "stop", "retry"],
+              example: "stop",
+            },
+            position: {
+              type: "object",
+              properties: {
+                x: { type: "number", example: 240 },
+                y: { type: "number", example: 180 },
+              },
+            },
             node: { $ref: "#/components/schemas/Node" },
             createdAt: {
               type: "string",
@@ -980,6 +997,13 @@ const options = {
               description:
                 "Override configuration for the node in this workflow",
             },
+            position: {
+              type: "object",
+              properties: {
+                x: { type: "number", example: 240 },
+                y: { type: "number", example: 180 },
+              },
+            },
             data: {
               type: "object",
               description: "Type-specific configuration data",
@@ -1018,14 +1042,30 @@ const options = {
                 },
                 label: {
                   type: "string",
-                  description: "Condition label (for condition nodes)",
+                  description: "Condition label (for single-rule condition nodes)",
                   example: "User is premium",
+                },
+                rules: {
+                  type: "array",
+                  description: "Multiple condition branches (for Switch-style condition nodes)",
+                  items: {
+                    type: "object",
+                    properties: {
+                      id: { type: "integer" },
+                      label: { type: "string", example: "VIP Branch" },
+                      expression: { type: "object" },
+                    },
+                  },
                 },
                 duration: {
                   type: "integer",
-                  description:
-                    "Delay duration in milliseconds (for delay nodes)",
-                  example: 5000,
+                  description: "Delay duration (for delay nodes)",
+                  example: 5,
+                },
+                unit: {
+                  type: "string",
+                  enum: ["milliseconds", "seconds", "minutes", "hours", "days"],
+                  example: "seconds",
                 },
               },
             },
@@ -1034,8 +1074,14 @@ const options = {
         UpdateWorkflowNodeRequest: {
           title: "UpdateWorkflowNodeRequest",
           type: "object",
-          required: ["overrideConfig"],
           properties: {
+            name: { type: "string", example: "Updated Node Name" },
+            description: { type: "string", example: "Updated description" },
+            onErrorAction: {
+              type: "string",
+              enum: ["continue", "stop", "retry"],
+              example: "stop",
+            },
             overrideConfig: {
               type: "object",
               description:
@@ -1057,6 +1103,10 @@ const options = {
                   },
                 },
               },
+            },
+            data: {
+              type: "object",
+              description: "Updated type-specific node configuration",
             },
           },
         },

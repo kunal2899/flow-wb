@@ -3,7 +3,7 @@ const { USER_WORKFLOW_TRIGGER_TYPE } = require("@constants/userWorkflow");
 /**
  * @swagger
  * /user-workflow-triggers/{triggerId}/toggle:
- *   post:
+ *   patch:
  *     summary: Toggle a user workflow trigger
  *     description: Enables or disables a specific user workflow trigger.
  *     tags: [User Workflow Triggers]
@@ -97,8 +97,12 @@ const deleteUserWorkflowTrigger = async (req, res) => {
         await UserWorkflowTrigger.deleteCronTrigger(userWorkflowTrigger);
         break;
       case USER_WORKFLOW_TRIGGER_TYPE.SCHEDULE:
+        await UserWorkflowTrigger.deleteScheduleTrigger(userWorkflowTrigger);
         break;
       case USER_WORKFLOW_TRIGGER_TYPE.WEBHOOK:
+        await UserWorkflowTrigger.destroy({
+          where: { id: userWorkflowTrigger.id },
+        });
         break;
       default:
         throw new Error("Unsupported trigger type");

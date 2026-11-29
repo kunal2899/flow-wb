@@ -5,6 +5,7 @@ const {
   getUserWorkflow,
   getAllUserWorkflows,
   addUserWorkflowTrigger,
+  getUserWorkflowTriggers,
 } = require("@controllers/userWorkflows.controller");
 const workflowExecutionsRoutes = require("./workflowExecutions.routes");
 const validateAddTrigger = require("@middlewares/validators/userWorkflows/validateAddTrigger");
@@ -16,6 +17,7 @@ router.param("userWorkflowId", checkUserWorkflowAccess);
 router.use("/:userWorkflowId/executions", workflowExecutionsRoutes);
 
 router.get("/:userWorkflowId", getUserWorkflow);
+router.get("/:userWorkflowId/triggers", getUserWorkflowTriggers);
 router.get("/", getAllUserWorkflows);
 
 router.post("/:userWorkflowId/start", startUserWorkflow);
