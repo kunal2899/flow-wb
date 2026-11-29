@@ -52,6 +52,7 @@ const getAllUserWorkflows = async (req, res) => {
         {
           model: Workflow,
           as: "workflow",
+          required: true,
           attributes: { exclude: ["createdAt", "updatedAt", "deletedAt"] },
         },
       ],
@@ -299,9 +300,55 @@ const addUserWorkflowTrigger = async (req, res) => {
   }
 };
 
+/**
+ * @swagger
+ * /user-workflows/{userWorkflowId}/triggers:
+ *   get:
+ *     summary: Get all triggers for a user-workflow
+ *     description: Retrieves all configured CRON, schedule, and webhook triggers for a specific user-workflow.
+ *     tags: [User Workflows]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: userWorkflowId
+ *         required: true
+ *         schema:
+ *           type: integer
+ *         description: The user-workflow ID
+ *         example: 1
+ *     responses:
+ *       200:
+ *         description: Triggers retrieved successfully
+ *       401:
+ *         description: Unauthorized
+ *       403:
+ *         description: Forbidden
+ */
+const getUserWorkflowTriggers = async (req, res) => {
+  try {
+    const { userWorkflowId } = req.params;
+    const triggers = await UserWorkflowTrigger.findAll({
+      where: { userWorkflowId },
+      order: [["createdAt", "DESC"]],
+      attributes: { exclude: ["createdAt", "updatedAt", "deletedAt"] },
+    });
+    return res.status(200).json({ success: true, data: triggers });
+  } catch (error) {
+    console.error(
+      "Error in userWorkflowsController.getUserWorkflowTriggers - ",
+      error
+    );
+    return res
+      .status(400)
+      .json({ success: false, message: "Something went wrong!" });
+  }
+};
+
 module.exports = {
   getAllUserWorkflows,
   getUserWorkflow,
   startUserWorkflow,
   addUserWorkflowTrigger,
+  getUserWorkflowTriggers,
 };
