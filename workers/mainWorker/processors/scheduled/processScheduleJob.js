@@ -25,15 +25,19 @@ const processScheduleJob = async ({ job, type }) => {
           userWorkflowTrigger,
           false
         );
+        return;
       }
+      const isOneTimeSchedule =
+        userWorkflowTrigger.type === USER_WORKFLOW_TRIGGER_TYPE.SCHEDULE;
       await userWorkflowTrigger.update(
         {
           lastRunAt: new Date(),
+          ...(isOneTimeSchedule ? { isActive: false } : {}),
         },
         { transaction }
       );
-      // Can remove schedule triggers as they are for one-time only
-      if (userWorkflowTrigger.type === USER_WORKFLOW_TRIGGER_TYPE.SCHEDULE) {
+      // Soft-delete schedule triggers as they are for one-time only
+      if (isOneTimeSchedule) {
         await userWorkflowTrigger.destroy({ transaction });
       }
       await executeWorkflow({ userWorkflowId, triggerId });

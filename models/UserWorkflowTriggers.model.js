@@ -50,6 +50,9 @@ const UserWorkflowTrigger = sequelize.define(
         name: "unique_type_config_per_trigger",
         unique: true,
         fields: ["type", "configHash"],
+        where: {
+          deletedAt: null,
+        },
       },
     ],
   }
@@ -237,7 +240,29 @@ Object.assign(UserWorkflowTrigger, {
           `wf-trig-cron-${userWorkflowTriggerId}`
         );
       }
-      await userWorkflowTrigger.update({ isActive: false });
+      await userWorkflowTrigger.update({ isActive: false }, { transaction });
+      await UserWorkflowTrigger.destroy({
+        where: { id: userWorkflowTriggerId },
+        transaction,
+      });
+    });
+  },
+  deleteScheduleTrigger: async (userWorkflowTrigger) => {
+    const { id: userWorkflowTriggerId, isActive } = userWorkflowTrigger;
+    await sequelize.transaction(async (transaction) => {
+      if (isActive) {
+        try {
+          await workflowQueue.removeWorkflowJob(
+            `wf-trig-schedule-${userWorkflowTriggerId}`
+          );
+        } catch (err) {
+          console.warn(
+            "Warning removing scheduled BullMQ job:",
+            err.message
+          );
+        }
+      }
+      await userWorkflowTrigger.update({ isActive: false }, { transaction });
       await UserWorkflowTrigger.destroy({
         where: { id: userWorkflowTriggerId },
         transaction,
