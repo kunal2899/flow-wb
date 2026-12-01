@@ -4,19 +4,19 @@
 
 ## Project Overview
 
-Flow is a powerful, modular workflow automation platform designed to transform how you connect and automate tasks across different services and APIs. Inspired by tools like n8n and Zapier, Flow empowers developers and teams to create complex, intelligent workflows with ease.
+Flow is a backend-first, modular workflow automation platform designed to orchestrate and automate tasks across services and APIs. Inspired by tools like n8n and Zapier, it focuses on a resilient, scalable backend architecture—separating API handling from distributed background job processing—paired with a lightweight companion web UI.
 
 ### Core Purpose
 
-In today's interconnected digital landscape, businesses and developers need flexible tools to automate repetitive tasks, integrate services, and create intelligent workflow pipelines. Flow solves this by providing a robust, extensible platform for building custom workflow automations.
+In today's interconnected digital landscape, businesses and developers need flexible tools to automate repetitive tasks, integrate services, and create intelligent workflow pipelines. Flow solves this by providing a robust, extensible backend engine for building, scheduling, and executing custom workflow automations.
 
 ## Key Features
 
 ### MVP Capabilities
 - **Flexible Workflow Creation**
   - Supports multiple node types: Action, Condition, Delay
-  - Supports mutiple trigger types: CRON, Schedule, Manual
-  - Workflow design through APIs
+  - Supports multiple trigger types: CRON, Schedule, Manual
+  - Workflow design through REST APIs
   - Per-node configuration and overrides
 
 - **Robust Authentication**
@@ -41,10 +41,8 @@ In today's interconnected digital landscape, businesses and developers need flex
 
 ### Future Roadmap
 - Support different types of node and triggers
-- Backend ready for retry config storage, can add retry logic
 - Dedicated queue for nodes execution
 - Workflow Pause/Resume capability
-- Visual BPMN-based workflow builder
 - Enhanced third-party integrations (Slack, Gmail, Notion)
 - Custom node development SDK
 - Comprehensive audit logging
@@ -56,7 +54,7 @@ In today's interconnected digital landscape, businesses and developers need flex
 ### System Design
 ```mermaid
   graph
-  A[User] --> B[API Service]
+  A[Client / Web UI] --> B[API Service]
   B --> E[PostgreSQL Database]
   B --> C[Redis, Queue]
   C --> D[Worker Service]
@@ -85,6 +83,7 @@ In today's interconnected digital landscape, businesses and developers need flex
 - **Queue Management**: BullMQ
 - **Containerization**: Docker
 - **Authentication**: JSON Web Tokens
+- **Frontend**: React, TypeScript, Vite, React Flow, Tailwind CSS
 
 ## Project Structure
 
@@ -108,6 +107,7 @@ flow-wb/
 │   └── coreServices/
 │   └── queueServices/
 ├── utils/
+├── web/
 └── workers/
     └── mainWorker/
         ├── helpers/
@@ -172,16 +172,26 @@ REDIS_PORT=6379
 ### Installation
 
 #### Docker Deployment
+Starts PostgreSQL, Redis, the API service, and the worker service:
 ```bash
 docker-compose up --build
 ```
 
 #### Local Development
+Backend (API + Workers):
 ```bash
 npm install
 npm run sync
-npm run local:all
+npm run local-all
 ```
+
+With Companion Frontend:
+```bash
+npm --prefix web install
+npm run dev:all
+```
+(Or run the frontend standalone against a running backend with `npm run web:dev`.)
+
 #### If everything goes right then server will be up at port mentioned in env (default 3000)
 After that you can access API routes at `localhost:3000`
 and API documentation at `localhost:3000/api-docs`
