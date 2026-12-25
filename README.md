@@ -2,6 +2,12 @@
 
 **Build, automate, and orchestrate workflows effortlessly**
 
+## Live Deployment
+
+- **Web App:** [Flow Workflow Builder](https://flow-wb.dev-kunal-jain.workers.dev/)
+- **API:** https://flow-wb.onrender.com
+- **API Docs (Swagger):** https://flow-wb.onrender.com/api-docs
+
 ## Project Overview
 
 Flow is a backend-first, modular workflow automation platform designed to orchestrate and automate tasks across services and APIs. Inspired by tools like n8n and Zapier, it focuses on a resilient, scalable backend architecture—separating API handling from distributed background job processing—paired with a lightweight companion web UI.
