@@ -1,6 +1,6 @@
 const swaggerJSDoc = require("swagger-jsdoc");
 
-const apiBaseUrl = (process.env.API_URL || "http://localhost:3000").replace(
+const apiBaseUrl = (process.env.API_ORIGIN || "http://localhost:3000").replace(
   /\/$/,
   ""
 );

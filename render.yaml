@@ -13,7 +13,7 @@ services:
         value: 3000
       - key: JWT_SECRET
         sync: false
-      - key: API_URL
+      - key: API_ORIGIN
         sync: false
       - key: FRONTEND_URL
         sync: false
