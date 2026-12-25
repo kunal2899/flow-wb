@@ -11,7 +11,10 @@ interface AppShellProps {
 export function AppShell({ children, headerRight, title }: AppShellProps) {
   const { user, logout } = useAuthStore();
   const navigate = useNavigate();
-  const apiBaseUrl = (import.meta.env.API_ORIGIN || 'http://localhost:3000').replace(/\/$/, '');
+  const apiBaseUrl = (
+    import.meta.env.API_ORIGIN ||
+    (import.meta.env.PROD ? '' : 'http://localhost:3000')
+  ).replace(/\/$/, '');
 
   const handleLogout = () => {
     logout();

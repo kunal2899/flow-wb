@@ -2,7 +2,12 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    if (url.pathname === "/v1" || url.pathname.startsWith("/v1/")) {
+    if (
+      url.pathname === "/v1" ||
+      url.pathname.startsWith("/v1/") ||
+      url.pathname === "/api-docs" ||
+      url.pathname.startsWith("/api-docs/")
+    ) {
       const targetUrl = new URL(url.pathname + url.search, env.API_ORIGIN);
       const headers = new Headers(request.headers);
       headers.delete("host");

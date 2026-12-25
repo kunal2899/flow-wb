@@ -11,7 +11,9 @@
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
     "run_worker_first": [
-      "/v1/*"
+      "/v1/*",
+      "/api-docs",
+      "/api-docs/*"
     ]
   },
   "vars": {
