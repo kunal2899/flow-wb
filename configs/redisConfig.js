@@ -26,6 +26,10 @@ const createRedisConnection = () => {
   if (redisConfig?.password && process.env[redisConfig.password]) {
     connectionOptions.password = process.env[redisConfig.password];
   }
+
+  if (process.env.REDIS_TLS === "true") {
+    connectionOptions.tls = {};
+  }
   return new IORedis(connectionOptions);
 };
 

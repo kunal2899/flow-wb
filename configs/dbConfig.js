@@ -41,7 +41,14 @@ const sequelizeConfig = {
   dialect: 'postgres'
 };
 
-sequelizeConfig.ssl = currEnvironment === 'production';
+if (currEnvironment === 'production') {
+  sequelizeConfig.dialectOptions = {
+    ssl: {
+      require: true,
+      rejectUnauthorized: process.env.DB_SSL_REJECT_UNAUTHORIZED === 'true',
+    },
+  };
+}
 sequelizeConfig.logging = false;
 
 const sequelize = new Sequelize(connectionString, sequelizeConfig);

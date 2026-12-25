@@ -8,6 +8,7 @@ const {
 } = require("./services/coreServices/dbConnectionService");
 const routes = require("./routes");
 const app = express();
+app.set("trust proxy", 1);
 const rateLimit = require("express-rate-limit");
 require("dotenv").config({ quiet: true });
 
