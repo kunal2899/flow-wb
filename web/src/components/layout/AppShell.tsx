@@ -11,6 +11,7 @@ interface AppShellProps {
 export function AppShell({ children, headerRight, title }: AppShellProps) {
   const { user, logout } = useAuthStore();
   const navigate = useNavigate();
+  const apiBaseUrl = (import.meta.env.API_URL || 'http://localhost:3000').replace(/\/$/, '');
 
   const handleLogout = () => {
     logout();
@@ -51,7 +52,7 @@ export function AppShell({ children, headerRight, title }: AppShellProps) {
             Dashboard
           </Link>
           <a
-            href="http://localhost:3000/api-docs"
+            href={`${apiBaseUrl}/api-docs`}
             target="_blank"
             rel="noreferrer"
             className="hidden md:flex items-center gap-1.5 text-xs text-slate-400 hover:text-slate-200 px-2.5 py-1.5 rounded-lg hover:bg-slate-800/60 transition-colors"

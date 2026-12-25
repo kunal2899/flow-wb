@@ -1,5 +1,10 @@
 const swaggerJSDoc = require("swagger-jsdoc");
 
+const apiBaseUrl = (process.env.API_URL || "http://localhost:3000").replace(
+  /\/$/,
+  ""
+);
+
 const options = {
   definition: {
     openapi: "3.0.0",
@@ -14,8 +19,11 @@ const options = {
     },
     servers: [
       {
-        url: "http://localhost:3000/v1",
-        description: "Development server",
+        url: `${apiBaseUrl}/v1`,
+        description:
+          process.env.NODE_ENV === "production"
+            ? "Production server"
+            : "Development server",
       },
     ],
     components: {
