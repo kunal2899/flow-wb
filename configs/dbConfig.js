@@ -48,6 +48,23 @@ if (currEnvironment === 'production') {
       rejectUnauthorized: process.env.DB_SSL_REJECT_UNAUTHORIZED === 'true',
     },
   };
+} else if (currEnvironment === 'local') {
+  try {
+    const parsedUrl = new URL(connectionString);
+    const sslMode = parsedUrl.searchParams.get('sslmode');
+    if (sslMode && sslMode !== 'disable') {
+      parsedUrl.searchParams.delete('sslmode');
+      connectionString = parsedUrl.toString();
+      sequelizeConfig.dialectOptions = {
+        ssl: {
+          require: true,
+          rejectUnauthorized: false,
+        },
+      };
+    }
+  } catch {
+    // Ignore URL parse errors for non-standard connection strings
+  }
 }
 sequelizeConfig.logging = false;
 
