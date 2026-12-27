@@ -6,7 +6,8 @@ export default {
       url.pathname === "/v1" ||
       url.pathname.startsWith("/v1/") ||
       url.pathname === "/api-docs" ||
-      url.pathname.startsWith("/api-docs/")
+      url.pathname.startsWith("/api-docs/") ||
+      url.pathname === "/status"
     ) {
       const targetUrl = new URL(url.pathname + url.search, env.API_ORIGIN);
       const headers = new Headers(request.headers);
