@@ -1,3 +1,4 @@
+import { useState, useEffect, useCallback } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   X,
@@ -7,6 +8,8 @@ import {
   XCircle,
   Clock,
   RefreshCw,
+  Maximize2,
+  Minimize2,
 } from 'lucide-react';
 import { executionsApi } from '../../api/executions.api';
 import { useStudioStore } from '../../store/studioStore';
@@ -74,8 +77,56 @@ export function ExecutionDrawer({
   const isRunning =
     activeExecution && ACTIVE_STATUSES.includes(activeExecution.status);
 
+  const DEFAULT_HEIGHT = 288;
+  const [height, setHeight] = useState(DEFAULT_HEIGHT);
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [isResizing, setIsResizing] = useState(false);
+
+  const handleMouseMove = useCallback(
+    (e: MouseEvent) => {
+      if (!isResizing) return;
+      const maxHeight = Math.floor(window.innerHeight * 0.78);
+      const nextHeight = Math.min(
+        maxHeight,
+        Math.max(160, window.innerHeight - e.clientY)
+      );
+      setHeight(nextHeight);
+      setIsExpanded(nextHeight >= maxHeight - 40);
+    },
+    [isResizing]
+  );
+
+  useEffect(() => {
+    if (!isResizing) return;
+    const stopResizing = () => setIsResizing(false);
+    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('mouseup', stopResizing);
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('mouseup', stopResizing);
+    };
+  }, [isResizing, handleMouseMove]);
+
+  const toggleExpand = () => {
+    if (isExpanded) {
+      setHeight(DEFAULT_HEIGHT);
+      setIsExpanded(false);
+    } else {
+      setHeight(Math.floor(window.innerHeight * 0.65));
+      setIsExpanded(true);
+    }
+  };
+
   return (
-    <div className="h-72 border-t border-slate-800/90 bg-slate-900/95 backdrop-blur-md flex flex-col shrink-0 z-20">
+    <div
+      style={{ height: `${height}px` }}
+      className="border-t border-slate-800/90 bg-slate-900/95 backdrop-blur-md flex flex-col shrink-0 z-20 relative"
+    >
+      <div
+        onMouseDown={() => setIsResizing(true)}
+        title="Drag to resize"
+        className="h-1.5 w-full cursor-ns-resize hover:bg-indigo-500/40 active:bg-indigo-500/60 transition-colors shrink-0"
+      />
       <div className="h-10 px-4 border-b border-slate-800 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <span className="text-xs font-semibold uppercase tracking-wider text-slate-300">
@@ -100,6 +151,17 @@ export function ExecutionDrawer({
             title="Refresh"
           >
             <RefreshCw className="w-3.5 h-3.5" />
+          </button>
+          <button
+            onClick={toggleExpand}
+            className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
+            title={isExpanded ? 'Restore size' : 'Expand'}
+          >
+            {isExpanded ? (
+              <Minimize2 className="w-3.5 h-3.5" />
+            ) : (
+              <Maximize2 className="w-3.5 h-3.5" />
+            )}
           </button>
           <button
             onClick={() => setExecutionDrawerOpen(false)}

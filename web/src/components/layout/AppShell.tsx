@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { Workflow, LogOut, LayoutDashboard, BookOpen } from 'lucide-react';
+import { Workflow, LogOut, LayoutDashboard, BookOpen, Activity } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 
 interface AppShellProps {
@@ -62,6 +62,15 @@ export function AppShell({ children, headerRight, title }: AppShellProps) {
           >
             <BookOpen className="w-3.5 h-3.5" />
             API Docs
+          </a>
+          <a
+            href={`${apiBaseUrl}/status`}
+            target="_blank"
+            rel="noreferrer"
+            className="hidden md:flex items-center gap-1.5 text-xs text-slate-400 hover:text-slate-200 px-2.5 py-1.5 rounded-lg hover:bg-slate-800/60 transition-colors"
+          >
+            <Activity className="w-3.5 h-3.5" />
+            Status
           </a>
           <div className="h-5 w-px bg-slate-800" />
           <div className="flex items-center gap-2">
