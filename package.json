@@ -1,6 +1,6 @@
 {
   "name": "flow-wb",
-  "version": "0.0.1",
+  "version": "1.0.0",
   "description": "Flow: Workflow builder",
   "main": "app.js",
   "_moduleAliases": {
@@ -19,9 +19,9 @@
   },
   "scripts": {
     "start": "forever app.js --prod",
-    "start:local": "NODE_ENV=local nodemon -L --ignore workers/ --ignore web/ app.js",
+    "start:local": "cross-env NODE_ENV=local nodemon -L --ignore workers/ --ignore web/ app.js",
     "workers": "forever workers/index.js --prod",
-    "workers:local": "NODE_ENV=local nodemon -L --watch workers/ workers/index.js",
+    "workers:local": "cross-env NODE_ENV=local nodemon -L --watch workers/ workers/index.js",
     "local-all": "concurrently -n \"api, workers\" \"npm run start:local\" \"npm run workers:local\"",
     "web:dev": "npm --prefix web run dev",
     "dev:all": "concurrently -n \"api,workers,web\" \"npm run start:local\" \"npm run workers:local\" \"npm run web:dev\"",
@@ -69,6 +69,7 @@
   },
   "devDependencies": {
     "@types/json-logic-js": "^2.0.8",
+    "cross-env": "^10.1.0",
     "forever": "^4.0.3",
     "nodemon": "^3.1.10",
     "shortid": "^2.2.17"
