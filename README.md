@@ -4,9 +4,10 @@
 
 ## Live Deployment
 
-- **Web App:** [Flow Workflow Builder](https://flow-wb.dev-kunal-jain.workers.dev/)
-- **API:** https://flow-wb.onrender.com
-- **API Docs (Swagger):** https://flow-wb.onrender.com/api-docs
+- **Web App:** https://flow.kunaljain.me
+- **API:** https://flow-api.kunaljain.me
+- **API Docs (Swagger):** https://flow-api.kunaljain.me/api-docs
+- **Status Page:** https://flow-api.kunaljain.me/status
 
 ## Project Overview
 
