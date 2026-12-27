@@ -13,7 +13,8 @@
     "run_worker_first": [
       "/v1/*",
       "/api-docs",
-      "/api-docs/*"
+      "/api-docs/*",
+      "/status"
     ]
   },
   "vars": {
